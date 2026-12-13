@@ -101,7 +101,7 @@ export default function Detail({ app, onChanged, onDeleted }) {
                 ) : (
                   <>
                     <div className="tl__note">{ev.note}</div>
-                    <div className="tl__time">{new Date(ev.created_at).toLocaleString()}</div>
+                    <div className="tl__time">{new Date(ev.created_at).toLocaleString('en-GB') /* day/month like the applied date above */}</div>
                   </>
                 )}
               </div>
