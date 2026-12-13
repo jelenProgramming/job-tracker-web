@@ -9,21 +9,24 @@ export default function Detail({ app, onChanged, onDeleted }) {
   const [editingEventId, setEditingEventId] = useState(null)
   const [editingNote, setEditingNote] = useState('')
   const [deletingEventId, setDeletingEventId] = useState(null)
+  const [error, setError] = useState('') //without it a failed request just did nothing on screen
 
   async function changeStatus(e) {
-    await api.updateStatus(app.id, e.target.value)
-    onChanged()
+    try { await api.updateStatus(app.id, e.target.value); onChanged() }
+    catch (err) { setError(err.message) }
   }
   async function addNote(e) {
     e.preventDefault()
     if (!note.trim()) return
     setBusy(true)
     try { await api.addEvent(app.id, note.trim()); setNote(''); onChanged() }
+    catch (err) { setError(err.message) }
     finally { setBusy(false) }
   }
   async function remove() {
     setBusy(true)
     try { await api.deleteApplication(app.id); onDeleted() }
+    catch (err) { setError(err.message) }
     finally { setBusy(false); setConfirmingDelete(false) }
   }
 
@@ -35,11 +38,13 @@ export default function Detail({ app, onChanged, onDeleted }) {
     if (!editingNote.trim()) return
     setBusy(true)
     try { await api.updateEvent(app.id, editingEventId, editingNote.trim()); setEditingEventId(null); onChanged() }
+    catch (err) { setError(err.message) }
     finally { setBusy(false) }
   }
   async function confirmDeleteEvent() {
     setBusy(true)
     try { await api.deleteEvent(app.id, deletingEventId); onChanged() }
+    catch (err) { setError(err.message) }
     finally { setBusy(false); setDeletingEventId(null) }
   }
 
@@ -67,6 +72,7 @@ export default function Detail({ app, onChanged, onDeleted }) {
       </label>
 
       {app.notes && <p className="detail__notes">{app.notes}</p>}
+      {error && <div className="form-error">{error}</div>}
 
       <div className="timeline">
         <div className="timeline__label">Activity</div>

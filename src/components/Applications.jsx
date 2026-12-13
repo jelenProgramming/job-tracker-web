@@ -99,7 +99,7 @@ export default function Applications() {
           {creating ? (
             <ApplicationForm onCreated={() => { setCreating(false); refresh() }} onCancel={() => setCreating(false)} />
           ) : selectedApp ? (
-            <Detail app={selectedApp} onChanged={refresh} onDeleted={() => { setSelectedId(null); refresh() }} />
+            <Detail key={selectedApp.id} app={selectedApp} onChanged={refresh} onDeleted={() => { setSelectedId(null); refresh() }} />
           ) : (
             <div className="panel panel--empty">Pick an application to see details and its timeline.</div>
           )}
