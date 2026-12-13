@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, STATUSES } from '../api'
 
 export default function ApplicationForm({ onCreated, onCancel }) {
-  const [companies, setCompanies] = useState([])
+  const [companies, setCompanies] = useState(null) //null = still loading, so the empty hint doesn't flash
   const [form, setForm] = useState({
     company_id: '', position: '', status: 'wishlist',
     location: '', salary: '', link: '', applied_date: '', notes: '',
@@ -15,7 +15,7 @@ export default function ApplicationForm({ onCreated, onCancel }) {
     api.companies().then((c) => {
       setCompanies(c)
       if (c.length) setForm((f) => ({ ...f, company_id: String(c[0].id) }))
-    })
+    }).catch((err) => { setError(err.message); setCompanies([]) })
   }, [])
 
   async function submit(e) {
@@ -31,10 +31,11 @@ export default function ApplicationForm({ onCreated, onCancel }) {
     } catch (err) { setError(err.message) } finally { setBusy(false) }
   }
 
+  if (!companies) return null
   if (companies.length === 0) {
     return (
       <div className="panel">
-        <p className="muted">Add a company first (Companies tab), then track an application.</p>
+        {error ? <div className="form-error">{error}</div> : <p className="muted">Add a company first (Companies tab), then track an application.</p>}
         <button className="btn" onClick={onCancel}>Back</button>
       </div>
     )
