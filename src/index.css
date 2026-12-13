@@ -169,8 +169,9 @@ button { font-family: inherit; } /* buttons don't inherit the font on their own,
 .modal__actions { display: flex; justify-content: flex-end; gap: 10px; }
 
 @media (max-width: 820px) {
+  .topbar { flex-wrap: wrap; gap: 12px 18px; padding: 14px 18px; } /* on a phone the tabs + log out didn't fit in one row */
   .funnel { grid-template-columns: repeat(3, 1fr); }
-  .split { grid-template-columns: 1fr; }
+  .split { grid-template-columns: minmax(0, 1fr); } /* plain 1fr can grow wider than a small phone */
   .panel { position: static; }
   .filterbar { flex-wrap: wrap; }
   .filterbar__search { flex-basis: 100%; }
