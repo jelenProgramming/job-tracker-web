@@ -2,6 +2,10 @@ import { useState } from 'react'
 import { api, STATUSES } from '../api'
 import Modal from './Modal'
 
+function link_to_href(link) {
+  return /^https?:\/\//i.test(link) ? link : `https://${link}` //"linkedin.com/..." would otherwise open relative to our own site
+}
+
 export default function Detail({ app, onChanged, onDeleted }) {
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -62,7 +66,7 @@ export default function Detail({ app, onChanged, onDeleted }) {
         {app.location && <span>{app.location}</span>}
         {app.salary && <span>€ {app.salary}</span>}
         {app.applied_date && <span>Applied {new Date(app.applied_date).toLocaleDateString('en-GB', { timeZone: 'UTC' }) /* api sends utc midnight, local tz would show the day before west of utc */}</span>}
-        {app.link && <span><a href={app.link} target="_blank" rel="noreferrer">Job link</a></span>}
+        {app.link && <span><a href={link_to_href(app.link)} target="_blank" rel="noreferrer">Job link</a></span>}
       </div>
 
       <label className="lbl detail__status">Status
