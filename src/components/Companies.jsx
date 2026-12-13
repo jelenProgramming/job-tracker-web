@@ -16,11 +16,12 @@ export default function Companies() {
   async function add(e) {
     e.preventDefault()
     if (!form.name.trim()) return
+    setError('')
     try { await api.createCompany(form); setForm({ name: '', website: '' }); load() }
     catch (err) { setError(err.message) }
   }
   async function remove() {
-    setBusy(true)
+    setBusy(true); setError('')
     try { await api.deleteCompany(deleting.id); load() }
     catch (err) { setError(err.message) }
     finally { setBusy(false); setDeleting(null) }

@@ -8,6 +8,10 @@ export default function Auth({ onAuthed }) {
   const [busy, setBusy] = useState(false)
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
+  function switch_mode(newMode) {
+    setMode(newMode); setError('') //a login error makes no sense on the sign up form
+  }
+
   async function submit(e) {
     e.preventDefault()
     setBusy(true); setError('')
@@ -26,8 +30,8 @@ export default function Auth({ onAuthed }) {
         <div className="auth__brand">JobTrack</div>
         <p className="auth__tag">Every application, one place. No more spreadsheet chaos.</p>
         <div className="auth__switch">
-          <button className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>Log in</button>
-          <button className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>Sign up</button>
+          <button className={mode === 'login' ? 'on' : ''} onClick={() => switch_mode('login')}>Log in</button>
+          <button className={mode === 'register' ? 'on' : ''} onClick={() => switch_mode('register')}>Sign up</button>
         </div>
         <form onSubmit={submit}>
           {mode === 'register' && <input className="field" placeholder="Your name" value={form.name} onChange={set('name')} />}
