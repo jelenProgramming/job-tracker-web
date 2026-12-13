@@ -29,18 +29,14 @@ export default function Applications() {
   const [error, setError] = useState('')
   const debounceRef = useRef(null)
 
-  // Single source of truth: the selected application is always derived from
-  // the current id + the latest apps list, never duplicated into its own state.
-  const selectedApp = apps.find((a) => a.id === selectedId) || null
+  const selectedApp = apps.find((a) => a.id === selectedId) || null //derived, so it never goes stale after a refresh
 
   function refresh() {
     api.applications(filters).then(setApps).catch((e) => setError(e.message))
     api.stats().then(setStats).catch(() => {})
   }
 
-  // Status and company are instant selects, so only the free-text search
-  // needs debouncing - debouncing the dropdowns too would make them feel laggy.
-  useEffect(() => {
+  useEffect(() => { //only search is debounced, the dropdowns would feel laggy
     clearTimeout(debounceRef.current)
     debounceRef.current = setTimeout(refresh, SEARCH_DEBOUNCE_MS)
     return () => clearTimeout(debounceRef.current)
