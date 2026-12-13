@@ -15,41 +15,38 @@ export default function Detail({ app, onChanged, onDeleted }) {
   const [deletingEventId, setDeletingEventId] = useState(null)
   const [error, setError] = useState('') //without it a failed request just did nothing on screen
 
-  async function changeStatus(e) {
-    try { await api.updateStatus(app.id, e.target.value); onChanged() }
-    catch (err) { setError(err.message) }
-  }
-  async function addNote(e) {
-    e.preventDefault()
-    if (!note.trim()) return
-    setBusy(true)
-    try { await api.addEvent(app.id, note.trim()); setNote(''); onChanged() }
+  async function run_action(action) {
+    setBusy(true); setError('') //clear the last error, otherwise it stays up after a later success
+    try { await action() }
     catch (err) { setError(err.message) }
     finally { setBusy(false) }
   }
+
+  function changeStatus(e) {
+    const status = e.target.value
+    run_action(async () => { await api.updateStatus(app.id, status); onChanged() })
+  }
+  function addNote(e) {
+    e.preventDefault()
+    if (!note.trim()) return
+    run_action(async () => { await api.addEvent(app.id, note.trim()); setNote(''); onChanged() })
+  }
   async function remove() {
-    setBusy(true)
-    try { await api.deleteApplication(app.id); onDeleted() }
-    catch (err) { setError(err.message) }
-    finally { setBusy(false); setConfirmingDelete(false) }
+    await run_action(async () => { await api.deleteApplication(app.id); onDeleted() })
+    setConfirmingDelete(false)
   }
 
   function startEditEvent(ev) {
     setEditingEventId(ev.id)
     setEditingNote(ev.note)
   }
-  async function saveEditEvent() {
+  function saveEditEvent() {
     if (!editingNote.trim()) return
-    setBusy(true)
-    try { await api.updateEvent(app.id, editingEventId, editingNote.trim()); setEditingEventId(null); onChanged() }
-    catch (err) { setError(err.message) }
-    finally { setBusy(false) }
+    run_action(async () => { await api.updateEvent(app.id, editingEventId, editingNote.trim()); setEditingEventId(null); onChanged() })
   }
   async function confirmDeleteEvent() {
-    setBusy(true)
-    try { await api.deleteEvent(app.id, deletingEventId); onChanged() }
-    catch (err) { setError(err.message) }
-    finally { setBusy(false); setDeletingEventId(null) }
+    await run_action(async () => { await api.deleteEvent(app.id, deletingEventId); onChanged() })
+    setDeletingEventId(null)
   }
 
   return (
