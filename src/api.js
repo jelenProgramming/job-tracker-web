@@ -7,16 +7,10 @@ export const token = {
 }
 
 async function req(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json', Accept: 'application/json' } //accept json so laravel answers errors with json, not a redirect
   const t = token.get()
-  const res = await fetch(`${BASE}${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      ...(t ? { Authorization: `Bearer ${t}` } : {}),
-      ...options.headers,
-    },
-  })
+  if (t) headers.Authorization = `Bearer ${t}` //login and register go out without a token
+  const res = await fetch(`${BASE}${path}`, { ...options, headers })
   if (res.status === 401) {
     token.clear()
     throw new Error('Session expired. Please log in again.')
@@ -26,12 +20,14 @@ async function req(path, options = {}) {
   return body
 }
 
-const qs = (params) => {
-  const s = Object.entries(params)
-    .filter(([, v]) => v !== '' && v != null)
-    .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
-    .join('&')
-  return s ? `?${s}` : ''
+function build_query(params) {
+  const parts = []
+  for (const key in params) {
+    if (params[key] === '' || params[key] == null) continue //empty filter = don't filter by it
+    parts.push(`${key}=${encodeURIComponent(params[key])}`)
+  }
+  if (parts.length === 0) return ''
+  return '?' + parts.join('&')
 }
 
 export const api = {
@@ -46,7 +42,7 @@ export const api = {
   createCompany: (d) => req('/api/companies', { method: 'POST', body: JSON.stringify(d) }),
   deleteCompany: (id) => req(`/api/companies/${id}`, { method: 'DELETE' }),
 
-  applications: (filters = {}) => req(`/api/applications${qs(filters)}`),
+  applications: (filters = {}) => req(`/api/applications${build_query(filters)}`),
   createApplication: (d) => req('/api/applications', { method: 'POST', body: JSON.stringify(d) }),
   updateStatus: (id, status) => req(`/api/applications/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   addEvent: (id, note) => req(`/api/applications/${id}/events`, { method: 'POST', body: JSON.stringify({ note }) }),
