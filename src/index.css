@@ -31,6 +31,7 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+button { font-family: inherit; } /* buttons don't inherit the font on their own, tabs and cards fell back to arial */
 .boot { display: flex; align-items: center; justify-content: center; height: 100vh; color: var(--muted); }
 
 /* status colors */
