@@ -22,6 +22,7 @@ export default function Companies() {
   async function remove() {
     setBusy(true)
     try { await api.deleteCompany(deleting.id); load() }
+    catch (err) { setError(err.message) }
     finally { setBusy(false); setDeleting(null) }
   }
 
