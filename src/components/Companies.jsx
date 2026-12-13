@@ -7,22 +7,46 @@ export default function Companies() {
   const [form, setForm] = useState({ name: '', website: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [deleting, setDeleting] = useState(null)
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+  const [deleting, setDeleting] = useState(null) //company waiting for the confirm dialog
 
-  const load = () => api.companies().then(setCompanies).catch((e) => setError(e.message))
-  useEffect(load, [])
+  function load() {
+    api
+      .companies()
+      .then((list) => setCompanies(list))
+      .catch((err) => setError(err.message))
+  }
+
+  useEffect(() => {
+    load()
+  }, [])
+
+  function change(e) {
+    setForm({ ...form, [e.target.name]: e.target.value })
+  }
 
   async function add(e) {
     e.preventDefault()
     if (!form.name.trim()) return
-    try { await api.createCompany(form); setForm({ name: '', website: '' }); load() }
-    catch (err) { setError(err.message) }
+    try {
+      await api.createCompany(form)
+      setForm({ name: '', website: '' })
+      load()
+    } catch (err) {
+      setError(err.message)
+    }
   }
+
   async function remove() {
     setBusy(true)
-    try { await api.deleteCompany(deleting.id); load() }
-    finally { setBusy(false); setDeleting(null) }
+    try {
+      await api.deleteCompany(deleting.id)
+      load()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+      setDeleting(null)
+    }
   }
 
   return (
@@ -30,23 +54,43 @@ export default function Companies() {
       <form className="card" onSubmit={add}>
         <h2 className="card__title">Add a company</h2>
         <div className="grid2">
-          <input className="field" placeholder="Company name *" value={form.name} onChange={set('name')} />
-          <input className="field" placeholder="Website (optional)" value={form.website} onChange={set('website')} />
+          <input
+            className="field"
+            name="name"
+            placeholder="Company name *"
+            value={form.name}
+            onChange={change}
+          />
+          <input
+            className="field"
+            name="website"
+            placeholder="Website (optional)"
+            value={form.website}
+            onChange={change}
+          />
         </div>
         {error && <div className="form-error">{error}</div>}
-        <button className="btn btn--primary" type="submit">Add company</button>
+        <button className="btn btn--primary" type="submit">
+          Add company
+        </button>
       </form>
+
       <div className="card">
         <h2 className="card__title">Your companies</h2>
-        {companies.length === 0 ? <p className="muted">No companies yet.</p> : (
+        {companies.length === 0 && <p className="muted">No companies yet.</p>}
+        {companies.length > 0 && (
           <ul className="plain">
-            {companies.map((c) => (
-              <li key={c.id} className="lrow">
+            {companies.map((company) => (
+              <li key={company.id} className="lrow">
                 <div>
-                  <div className="lrow__name">{c.name}</div>
-                  <div className="lrow__sub">{c.website || 'no website'} | {c.applications_count} applications</div>
+                  <div className="lrow__name">{company.name}</div>
+                  <div className="lrow__sub">
+                    {company.website || 'no website'} | {company.applications_count} applications
+                  </div>
                 </div>
-                <button className="xdel" onClick={() => setDeleting(c)}>x</button>
+                <button className="xdel" onClick={() => setDeleting(company)}>
+                  x
+                </button>
               </li>
             ))}
           </ul>
@@ -56,13 +100,12 @@ export default function Companies() {
       {deleting && (
         <Modal
           title="Delete this company?"
-          confirmLabel="Delete"
-          danger
           busy={busy}
           onConfirm={remove}
           onCancel={() => setDeleting(null)}
         >
-          This removes {deleting.name} and all {deleting.applications_count} of its applications. This can't be undone.
+          This removes {deleting.name} and all {deleting.applications_count} of its applications.
+          This can't be undone.
         </Modal>
       )}
     </div>

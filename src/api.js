@@ -1,58 +1,80 @@
-const BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
+//region config
+const API_URL = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '') //paths below already start with '/'
+const TOKEN_KEY = 'tracklr_token' //changing the key would log out everyone who is already logged in
 
-export const token = {
-  get: () => localStorage.getItem('tracklr_token'),
-  set: (t) => localStorage.setItem('tracklr_token', t),
-  clear: () => localStorage.removeItem('tracklr_token'),
+export const STATUSES = ['wishlist', 'applied', 'interview', 'offer', 'rejected', 'accepted'] //same order as the API
+//endregion
+
+//region token
+//I keep the token in localStorage so a page refresh doesn't log you out
+export function getToken() {
+  return localStorage.getItem(TOKEN_KEY)
 }
 
-async function req(path, options = {}) {
-  const t = token.get()
-  const res = await fetch(`${BASE}${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      ...(t ? { Authorization: `Bearer ${t}` } : {}),
-      ...options.headers,
-    },
-  })
+export function saveToken(token) {
+  localStorage.setItem(TOKEN_KEY, token)
+}
+
+export function clearToken() {
+  localStorage.removeItem(TOKEN_KEY)
+}
+//endregion
+
+//region requests
+async function request(method, path, data) {
+  const headers = { 'Content-Type': 'application/json', Accept: 'application/json' }
+  const token = getToken()
+  if (token) headers.Authorization = `Bearer ${token}`
+
+  const options = { method, headers }
+  if (data !== undefined) options.body = JSON.stringify(data)
+
+  const res = await fetch(API_URL + path, options)
   if (res.status === 401) {
-    token.clear()
+    clearToken() //token expired or was revoked, the next refresh shows the login form
     throw new Error('Session expired. Please log in again.')
   }
-  const body = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(body.message || 'Request failed')
+
+  let body = {}
+  try {
+    body = await res.json()
+  } catch {
+    //some responses have no body, that's fine
+  }
+  if (!res.ok) throw new Error(body.message || 'Request failed') //laravel puts the error text in message
   return body
 }
 
-const qs = (params) => {
-  const s = Object.entries(params)
-    .filter(([, v]) => v !== '' && v != null)
-    .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
-    .join('&')
-  return s ? `?${s}` : ''
+function applicationsPath(filters) {
+  const params = new URLSearchParams()
+  for (const key in filters) {
+    if (filters[key] !== '') params.append(key, filters[key]) //empty = don't filter by it
+  }
+  const query = params.toString()
+  if (query === '') return '/api/applications'
+  return '/api/applications?' + query
 }
 
 export const api = {
-  register: (d) => req('/api/register', { method: 'POST', body: JSON.stringify(d) }),
-  login: (d) => req('/api/login', { method: 'POST', body: JSON.stringify(d) }),
-  logout: () => req('/api/logout', { method: 'POST' }),
-  me: () => req('/api/me'),
+  register: (data) => request('POST', '/api/register', data),
+  login: (data) => request('POST', '/api/login', data),
+  logout: () => request('POST', '/api/logout'),
+  me: () => request('GET', '/api/me'),
 
-  stats: () => req('/api/stats'),
+  stats: () => request('GET', '/api/stats'),
 
-  companies: () => req('/api/companies'),
-  createCompany: (d) => req('/api/companies', { method: 'POST', body: JSON.stringify(d) }),
-  deleteCompany: (id) => req(`/api/companies/${id}`, { method: 'DELETE' }),
+  companies: () => request('GET', '/api/companies'),
+  createCompany: (data) => request('POST', '/api/companies', data),
+  deleteCompany: (id) => request('DELETE', `/api/companies/${id}`),
 
-  applications: (filters = {}) => req(`/api/applications${qs(filters)}`),
-  createApplication: (d) => req('/api/applications', { method: 'POST', body: JSON.stringify(d) }),
-  updateStatus: (id, status) => req(`/api/applications/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
-  addEvent: (id, note) => req(`/api/applications/${id}/events`, { method: 'POST', body: JSON.stringify({ note }) }),
-  updateEvent: (id, eventId, note) => req(`/api/applications/${id}/events/${eventId}`, { method: 'PATCH', body: JSON.stringify({ note }) }),
-  deleteEvent: (id, eventId) => req(`/api/applications/${id}/events/${eventId}`, { method: 'DELETE' }),
-  deleteApplication: (id) => req(`/api/applications/${id}`, { method: 'DELETE' }),
+  applications: (filters) => request('GET', applicationsPath(filters)),
+  createApplication: (data) => request('POST', '/api/applications', data),
+  deleteApplication: (id) => request('DELETE', `/api/applications/${id}`),
+  updateStatus: (id, status) => request('PATCH', `/api/applications/${id}/status`, { status }),
+
+  addEvent: (id, note) => request('POST', `/api/applications/${id}/events`, { note }),
+  updateEvent: (id, eventId, note) =>
+    request('PATCH', `/api/applications/${id}/events/${eventId}`, { note }),
+  deleteEvent: (id, eventId) => request('DELETE', `/api/applications/${id}/events/${eventId}`),
 }
-
-export const STATUSES = ['wishlist', 'applied', 'interview', 'offer', 'rejected', 'accepted']
+//endregion
