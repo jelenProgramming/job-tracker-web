@@ -11,7 +11,7 @@ export default function Companies() {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
   const load = () => api.companies().then(setCompanies).catch((e) => setError(e.message))
-  useEffect(load, [])
+  useEffect(() => { load() }, []) //not useEffect(load): load returns a promise and react would call it as cleanup and crash
 
   async function add(e) {
     e.preventDefault()
