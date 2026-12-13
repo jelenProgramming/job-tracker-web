@@ -27,26 +27,25 @@ export default function Applications() {
   const [selectedId, setSelectedId] = useState(null)
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState('')
-  const debounceRef = useRef(null)
+  const latestRequest = useRef(0)
+  const lastSearch = useRef(filters.search)
 
   const selectedApp = apps.find((a) => a.id === selectedId) || null //derived, so it never goes stale after a refresh
 
   function refresh() {
-    api.applications(filters).then(setApps).catch((e) => setError(e.message))
-    api.stats().then(setStats).catch(() => {})
+    const requestId = ++latestRequest.current
+    const is_latest = () => requestId === latestRequest.current //a slower older reply must not overwrite a newer one
+    api.applications(filters).then((list) => is_latest() && setApps(list)).catch((e) => is_latest() && setError(e.message))
+    api.stats().then((s) => is_latest() && setStats(s)).catch(() => {})
   }
 
   useEffect(() => { //only search is debounced, the dropdowns would feel laggy
-    clearTimeout(debounceRef.current)
-    debounceRef.current = setTimeout(refresh, SEARCH_DEBOUNCE_MS)
-    return () => clearTimeout(debounceRef.current)
+    const delay = filters.search === lastSearch.current ? 0 : SEARCH_DEBOUNCE_MS
+    lastSearch.current = filters.search
+    const timer = setTimeout(refresh, delay)
+    return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters.search])
-
-  useEffect(() => {
-    refresh()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters.status, filters.company_id])
+  }, [filters])
 
   useEffect(() => { api.companies().then(setCompanies).catch(() => {}) }, [])
 
