@@ -61,7 +61,7 @@ export default function Detail({ app, onChanged, onDeleted }) {
       <div className="detail__meta">
         {app.location && <span>{app.location}</span>}
         {app.salary && <span>€ {app.salary}</span>}
-        {app.applied_date && <span>Applied {new Date(app.applied_date).toLocaleDateString('en-GB')}</span>}
+        {app.applied_date && <span>Applied {new Date(app.applied_date).toLocaleDateString('en-GB', { timeZone: 'UTC' }) /* api sends utc midnight, local tz would show the day before west of utc */}</span>}
         {app.link && <span><a href={app.link} target="_blank" rel="noreferrer">Job link</a></span>}
       </div>
 
