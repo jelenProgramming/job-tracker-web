@@ -44,6 +44,7 @@ export const api = {
 
   applications: (filters = {}) => req(`/api/applications${build_query(filters)}`),
   createApplication: (d) => req('/api/applications', { method: 'POST', body: JSON.stringify(d) }),
+  updateApplication: (id, d) => req(`/api/applications/${id}`, { method: 'PUT', body: JSON.stringify(d) }),
   updateStatus: (id, status) => req(`/api/applications/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   addEvent: (id, note) => req(`/api/applications/${id}/events`, { method: 'POST', body: JSON.stringify({ note }) }),
   updateEvent: (id, eventId, note) => req(`/api/applications/${id}/events/${eventId}`, { method: 'PATCH', body: JSON.stringify({ note }) }),

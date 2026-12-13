@@ -1,12 +1,23 @@
 import { useEffect, useState } from 'react'
 import { api, STATUSES } from '../api'
 
-export default function ApplicationForm({ onCreated, onCancel }) {
+const EMPTY_FORM = {
+  company_id: '', position: '', status: 'wishlist',
+  location: '', salary: '', link: '', applied_date: '', notes: '',
+}
+
+function app_v_form(app) {
+  return {
+    company_id: String(app.company_id), position: app.position, status: app.status,
+    location: app.location || '', salary: app.salary || '', link: app.link || '',
+    applied_date: app.applied_date ? app.applied_date.slice(0, 10) : '', //api sends a utc timestamp, the date input wants yyyy-mm-dd
+    notes: app.notes || '',
+  }
+}
+
+export default function ApplicationForm({ app, onSaved, onCancel }) {
   const [companies, setCompanies] = useState(null) //null = still loading, so the empty hint doesn't flash
-  const [form, setForm] = useState({
-    company_id: '', position: '', status: 'wishlist',
-    location: '', salary: '', link: '', applied_date: '', notes: '',
-  })
+  const [form, setForm] = useState(app ? app_v_form(app) : EMPTY_FORM)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
@@ -14,7 +25,7 @@ export default function ApplicationForm({ onCreated, onCancel }) {
   useEffect(() => {
     api.companies().then((c) => {
       setCompanies(c)
-      if (c.length) setForm((f) => ({ ...f, company_id: String(c[0].id) }))
+      if (c.length) setForm((f) => ({ ...f, company_id: f.company_id || String(c[0].id) })) //editing keeps its own company
     }).catch((err) => { setError(err.message); setCompanies([]) })
   }, [])
 
@@ -22,12 +33,10 @@ export default function ApplicationForm({ onCreated, onCancel }) {
     e.preventDefault()
     setBusy(true); setError('')
     try {
-      await api.createApplication({
-        ...form,
-        company_id: Number(form.company_id),
-        applied_date: form.applied_date || null,
-      })
-      onCreated()
+      const payload = { ...form, company_id: Number(form.company_id), applied_date: form.applied_date || null }
+      if (app) await api.updateApplication(app.id, payload)
+      else await api.createApplication(payload)
+      onSaved()
     } catch (err) { setError(err.message) } finally { setBusy(false) }
   }
 
@@ -43,7 +52,7 @@ export default function ApplicationForm({ onCreated, onCancel }) {
 
   return (
     <form className="panel" onSubmit={submit}>
-      <h2 className="panel__title">New application</h2>
+      <h2 className="panel__title">{app ? 'Edit application' : 'New application'}</h2>
       <label className="lbl">Company
         <select className="field" value={form.company_id} onChange={set('company_id')}>
           {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -77,7 +86,7 @@ export default function ApplicationForm({ onCreated, onCancel }) {
       {error && <div className="form-error">{error}</div>}
       <div className="panel__actions">
         <button type="button" className="btn" onClick={onCancel}>Cancel</button>
-        <button type="submit" className="btn btn--primary" disabled={busy}>{busy ? 'Saving...' : 'Add application'}</button>
+        <button type="submit" className="btn btn--primary" disabled={busy}>{busy ? 'Saving...' : app ? 'Save changes' : 'Add application'}</button>
       </div>
     </form>
   )

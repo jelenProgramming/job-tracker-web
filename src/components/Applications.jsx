@@ -92,7 +92,7 @@ export default function Applications() {
 
         <div className="splitright">
           {creating ? (
-            <ApplicationForm onCreated={() => { setCreating(false); refresh() }} onCancel={() => setCreating(false)} />
+            <ApplicationForm onSaved={() => { setCreating(false); refresh() }} onCancel={() => setCreating(false)} />
           ) : selectedApp ? (
             <Detail key={selectedApp.id} app={selectedApp} onChanged={refresh} onDeleted={() => { setSelectedId(null); refresh() }} />
           ) : (

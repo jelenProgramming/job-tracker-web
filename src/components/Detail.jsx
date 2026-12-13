@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api, STATUSES } from '../api'
+import ApplicationForm from './ApplicationForm'
 import Modal from './Modal'
 
 function link_to_href(link) {
@@ -10,6 +11,7 @@ export default function Detail({ app, onChanged, onDeleted }) {
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [editing, setEditing] = useState(false)
   const [editingEventId, setEditingEventId] = useState(null)
   const [editingNote, setEditingNote] = useState('')
   const [deletingEventId, setDeletingEventId] = useState(null)
@@ -49,6 +51,8 @@ export default function Detail({ app, onChanged, onDeleted }) {
     setDeletingEventId(null)
   }
 
+  if (editing) return <ApplicationForm app={app} onSaved={() => { setEditing(false); onChanged() }} onCancel={() => setEditing(false)} />
+
   return (
     <div className="panel">
       <div className="detail__head">
@@ -56,7 +60,10 @@ export default function Detail({ app, onChanged, onDeleted }) {
           <div className="detail__pos">{app.position}</div>
           <div className="detail__co">{app.company?.name}</div>
         </div>
-        <button className="xdel" onClick={() => setConfirmingDelete(true)}>x</button>
+        <div>
+          <button className="tl__action" onClick={() => setEditing(true)}>Edit</button>
+          <button className="xdel" onClick={() => setConfirmingDelete(true)}>x</button>
+        </div>
       </div>
 
       <div className="detail__meta">
