@@ -23,7 +23,7 @@ export default function Applications() {
   const [apps, setApps] = useState([])
   const [companies, setCompanies] = useState([])
   const [stats, setStats] = useState(null)
-  const [filters, setFilters] = useState({ status: '', company_id: '', search: '' })
+  const [filters, setFilters] = useState({ status: '', company_id: '', search: '', sort: '' })
   const [selectedId, setSelectedId] = useState(null)
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState('')
@@ -65,6 +65,13 @@ export default function Applications() {
           <option value="">All companies</option>
           {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
+        <select className="field" value={filters.sort} onChange={set('sort')}>
+          <option value="">Newest first</option>
+          <option value="-applied_date">Applied, latest first</option>
+          <option value="applied_date">Applied, earliest first</option>
+          <option value="position">Position A-Z</option>
+        </select>
+        <button className="btn" onClick={() => api.exportCSV(filters).catch((e) => setError(e.message))}>Export CSV</button>
         <button className="btn btn--primary" onClick={() => { setCreating(true); setSelectedId(null) }}>+ New</button>
       </div>
 

@@ -6,7 +6,7 @@ export const token = {
   clear: () => localStorage.removeItem('tracklr_token'),
 }
 
-async function req(path, options = {}) {
+async function send(path, options = {}) {
   const headers = { 'Content-Type': 'application/json', Accept: 'application/json' } //accept json so laravel answers errors with json, not a redirect
   const t = token.get()
   if (t) headers.Authorization = `Bearer ${t}` //login and register go out without a token
@@ -15,6 +15,11 @@ async function req(path, options = {}) {
     token.clear()
     throw new Error('Session expired. Please log in again.')
   }
+  return res
+}
+
+async function req(path, options = {}) {
+  const res = await send(path, options)
   const body = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(body.message || 'Request failed')
   return body
@@ -51,6 +56,17 @@ export const api = {
   updateEvent: (id, eventId, note) => req(`/api/applications/${id}/events/${eventId}`, { method: 'PATCH', body: JSON.stringify({ note }) }),
   deleteEvent: (id, eventId) => req(`/api/applications/${id}/events/${eventId}`, { method: 'DELETE' }),
   deleteApplication: (id) => req(`/api/applications/${id}`, { method: 'DELETE' }),
+  exportCSV: (filters = {}) => download_CSV(`/api/applications/export${build_query(filters)}`),
+}
+
+async function download_CSV(path) { //a plain link can't send the bearer token, so fetch it and save the blob
+  const res = await send(path)
+  if (!res.ok) throw new Error('Export failed')
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(await res.blob())
+  link.download = 'applications.csv'
+  link.click()
+  URL.revokeObjectURL(link.href)
 }
 
 export const STATUSES = ['wishlist', 'applied', 'interview', 'offer', 'rejected', 'accepted']
