@@ -29,6 +29,8 @@ h2, h3, p { margin: 0; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.75rem; }
 .plain { list-style: none; margin: 0; padding: 0; }
 .xdel, .tl__action { border: none; background: transparent; cursor: pointer; padding: 0.25rem 0.5rem; text-decoration: underline; text-underline-offset: 3px; }
+.xdel { text-decoration: none; } /* deleting stays quiet until you point at it */
+.xdel:hover, .xdel:focus-visible { text-decoration: underline; font-weight: 700; }
 
 /* login: the whole page is the "still waiting" colour, it's where every application starts */
 .auth { min-height: 100vh; padding: 4rem; background: var(--open); color: var(--paper); }
@@ -86,7 +88,9 @@ h2, h3, p { margin: 0; }
 .panel[data-state="open"] { background: var(--open); color: var(--paper); }
 .panel[data-state="won"] { background: var(--won); }
 .panel[data-state="open"] .btn--primary { background: var(--paper); border-color: var(--paper); color: var(--open); }
-.panel[data-state="open"] .field { border-color: var(--paper); }
+.panel[data-state="open"] .field { background: transparent; color: var(--paper); border-color: var(--paper); } /* inputs belong to the blue surface instead of white holes in it */
+.panel[data-state="open"] .field::placeholder { color: var(--paper); opacity: 0.75; }
+.panel[data-state="open"] option { color: var(--ink); background: var(--paper); }
 .panel__title { font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; }
 
 .detail__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }

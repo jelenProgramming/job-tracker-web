@@ -7,6 +7,13 @@ function link_to_href(link) {
   return /^https?:\/\//i.test(link) ? link : `https://${link}` //"linkedin.com/..." would otherwise open relative to our own site
 }
 
+function event_time(iso) { //recent ones read better as "3 h ago", older ones need the date, nobody needs seconds
+  const hours = (Date.now() - new Date(iso)) / 3600000
+  if (hours < 1) return `${Math.max(1, Math.round(hours * 60))} min ago`
+  if (hours < 24) return `${Math.floor(hours)} h ago`
+  return new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
+
 export default function Detail({ app, onChanged, onDeleted }) {
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -109,7 +116,7 @@ export default function Detail({ app, onChanged, onDeleted }) {
                 ) : (
                   <>
                     <div className="tl__note">{ev.note}</div>
-                    <div className="tl__time">{new Date(ev.created_at).toLocaleString('en-GB') /* day/month like the applied date above */}</div>
+                    <div className="tl__time">{event_time(ev.created_at)}</div>
                   </>
                 )}
               </div>
