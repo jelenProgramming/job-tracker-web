@@ -66,11 +66,11 @@ export default function Companies() {
               <li key={c.id} className="lrow">
                 <div>
                   <div className="lrow__name">{c.name}</div>
-                  <div className="lrow__sub">{c.website || 'no website'} | {c.applications_count} applications</div>
+                  <div className="lrow__sub">{c.website || 'no website'} | {c.applications_count} {c.applications_count === 1 ? 'application' : 'applications'}</div>
                 </div>
                 <div>
                   <button className="tl__action" onClick={() => start_edit(c)}>Edit</button>
-                  <button className="xdel" onClick={() => setDeleting(c)}>x</button>
+                  <button className="xdel" onClick={() => setDeleting(c)}>Delete</button>
                 </div>
               </li>
             ))}

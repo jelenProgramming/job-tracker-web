@@ -70,3 +70,9 @@ async function download_CSV(path) { //a plain link can't send the bearer token, 
 }
 
 export const STATUSES = ['wishlist', 'applied', 'interview', 'offer', 'rejected', 'accepted']
+
+export function state_of(status) { //the colour says only this: still waiting, it worked out, or it's over
+  if (status === 'offer' || status === 'accepted') return 'won'
+  if (status === 'rejected') return 'closed'
+  return 'open'
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { api, STATUSES } from '../api'
+import { api, STATUSES, state_of } from '../api'
 import ApplicationForm from './ApplicationForm'
 import Modal from './Modal'
 
@@ -54,7 +54,7 @@ export default function Detail({ app, onChanged, onDeleted }) {
   if (editing) return <ApplicationForm app={app} onSaved={() => { setEditing(false); onChanged() }} onCancel={() => setEditing(false)} />
 
   return (
-    <div className="panel">
+    <div className="panel" data-state={state_of(app.status)}>
       <div className="detail__head">
         <div>
           <div className="detail__pos">{app.position}</div>
@@ -62,7 +62,7 @@ export default function Detail({ app, onChanged, onDeleted }) {
         </div>
         <div>
           <button className="tl__action" onClick={() => setEditing(true)}>Edit</button>
-          <button className="xdel" onClick={() => setConfirmingDelete(true)}>x</button>
+          <button className="xdel" onClick={() => setConfirmingDelete(true)}>Delete</button>
         </div>
       </div>
 
@@ -83,7 +83,7 @@ export default function Detail({ app, onChanged, onDeleted }) {
       {error && <div className="form-error">{error}</div>}
 
       <div className="timeline">
-        <div className="timeline__label">Activity</div>
+        <h3 className="timeline__label">Activity</h3>
         <form className="timeline__add" onSubmit={addNote}>
           <input className="field" placeholder="Add a note (interview, follow-up...)" value={note} onChange={(e) => setNote(e.target.value)} />
           <button className="btn btn--primary" disabled={busy}>Add</button>

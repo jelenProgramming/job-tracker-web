@@ -1,23 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { api, STATUSES } from '../api'
+import { api, STATUSES, state_of } from '../api'
 import ApplicationForm from './ApplicationForm'
 import Detail from './Detail'
 
 const SEARCH_DEBOUNCE_MS = 250
-
-function Funnel({ stats }) {
-  if (!stats) return null
-  return (
-    <div className="funnel">
-      {STATUSES.map((s) => (
-        <div className={`funnel__cell status-bg-${s}`} key={s}>
-          <div className="funnel__num">{stats.by_status[s]}</div>
-          <div className="funnel__lbl">{s}</div>
-        </div>
-      ))}
-    </div>
-  )
-}
 
 export default function Applications() {
   const [apps, setApps] = useState([])
@@ -53,13 +39,11 @@ export default function Applications() {
 
   return (
     <div>
-      <Funnel stats={stats} />
-
       <div className="filterbar">
         <input className="field filterbar__search" placeholder="Search position or company..." value={filters.search} onChange={set('search')} />
         <select className="field" value={filters.status} onChange={set('status')}>
           <option value="">All statuses</option>
-          {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+          {STATUSES.map((s) => <option key={s} value={s}>{stats ? `${s} (${stats.by_status[s]})` : s}</option>)}
         </select>
         <select className="field" value={filters.company_id} onChange={set('company_id')}>
           <option value="">All companies</option>
@@ -80,19 +64,17 @@ export default function Applications() {
       <div className="split">
         <div className="applist">
           {apps.length === 0 ? (
-            <div className="card muted">No applications match. Add one with "+ New".</div>
+            <p className="applist__empty">No applications match. Add one with "+ New".</p>
           ) : apps.map((a) => (
             <button
               key={a.id}
-              className={`appcard ${selectedId === a.id && !creating ? 'appcard--on' : ''}`}
+              className={`job ${selectedId === a.id && !creating ? 'job--on' : ''}`}
+              data-state={state_of(a.status)}
               onClick={() => { setSelectedId(a.id); setCreating(false) }}
             >
-              <span className={`appcard__bar status-bg-${a.status}`} />
-              <div className="appcard__body">
-                <div className="appcard__pos">{a.position}</div>
-                <div className="appcard__co">{a.company?.name}</div>
-              </div>
-              <span className={`badge status-${a.status}`}>{a.status}</span>
+              <span className="job__pos">{a.position}</span>
+              <span className="job__co">{a.company?.name}</span>
+              <span className="job__status">{a.status}</span>
             </button>
           ))}
         </div>

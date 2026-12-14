@@ -28,7 +28,7 @@ export default function Auth({ onAuthed }) {
     <div className="auth">
       <div className="auth__card">
         <div className="auth__brand">JobTrack</div>
-        <p className="auth__tag">Every application, one place. No more spreadsheet chaos.</p>
+        <p className="auth__tag">Where each application stands and what happened with it.</p>
         <div className="auth__switch">
           <button className={mode === 'login' ? 'on' : ''} onClick={() => switch_mode('login')}>Log in</button>
           <button className={mode === 'register' ? 'on' : ''} onClick={() => switch_mode('register')}>Sign up</button>
