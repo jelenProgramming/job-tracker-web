@@ -40,6 +40,7 @@ export const api = {
 
   companies: () => req('/api/companies'),
   createCompany: (d) => req('/api/companies', { method: 'POST', body: JSON.stringify(d) }),
+  updateCompany: (id, d) => req(`/api/companies/${id}`, { method: 'PUT', body: JSON.stringify(d) }),
   deleteCompany: (id) => req(`/api/companies/${id}`, { method: 'DELETE' }),
 
   applications: (filters = {}) => req(`/api/applications${build_query(filters)}`),

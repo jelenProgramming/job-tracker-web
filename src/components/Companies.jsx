@@ -8,35 +8,55 @@ export default function Companies() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [deleting, setDeleting] = useState(null)
+  const [editingId, setEditingId] = useState(null)
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
   const load = () => api.companies().then(setCompanies).catch((e) => setError(e.message))
   useEffect(() => { load() }, []) //not useEffect(load): load returns a promise and react would call it as cleanup and crash
 
-  async function add(e) {
+  function start_edit(company) {
+    setEditingId(company.id); setError('')
+    setForm({ name: company.name, website: company.website || '' })
+  }
+  function reset_form() {
+    setEditingId(null)
+    setForm({ name: '', website: '' })
+  }
+
+  async function save(e) {
     e.preventDefault()
     if (!form.name.trim()) return
     setError('')
-    try { await api.createCompany(form); setForm({ name: '', website: '' }); load() }
-    catch (err) { setError(err.message) }
+    try {
+      if (editingId) await api.updateCompany(editingId, form)
+      else await api.createCompany(form)
+      reset_form(); load()
+    } catch (err) { setError(err.message) }
   }
   async function remove() {
     setBusy(true); setError('')
-    try { await api.deleteCompany(deleting.id); load() }
+    try {
+      await api.deleteCompany(deleting.id)
+      if (deleting.id === editingId) reset_form() //the form would otherwise save into a deleted company
+      load()
+    }
     catch (err) { setError(err.message) }
     finally { setBusy(false); setDeleting(null) }
   }
 
   return (
     <div>
-      <form className="card" onSubmit={add}>
-        <h2 className="card__title">Add a company</h2>
+      <form className="card" onSubmit={save}>
+        <h2 className="card__title">{editingId ? 'Edit company' : 'Add a company'}</h2>
         <div className="grid2">
           <input className="field" placeholder="Company name *" value={form.name} onChange={set('name')} />
           <input className="field" placeholder="Website (optional)" value={form.website} onChange={set('website')} />
         </div>
         {error && <div className="form-error">{error}</div>}
-        <button className="btn btn--primary" type="submit">Add company</button>
+        <div className="panel__actions">
+          {editingId && <button type="button" className="btn" onClick={reset_form}>Cancel</button>}
+          <button className="btn btn--primary" type="submit">{editingId ? 'Save changes' : 'Add company'}</button>
+        </div>
       </form>
       <div className="card">
         <h2 className="card__title">Your companies</h2>
@@ -48,7 +68,10 @@ export default function Companies() {
                   <div className="lrow__name">{c.name}</div>
                   <div className="lrow__sub">{c.website || 'no website'} | {c.applications_count} applications</div>
                 </div>
-                <button className="xdel" onClick={() => setDeleting(c)}>x</button>
+                <div>
+                  <button className="tl__action" onClick={() => start_edit(c)}>Edit</button>
+                  <button className="xdel" onClick={() => setDeleting(c)}>x</button>
+                </div>
               </li>
             ))}
           </ul>
