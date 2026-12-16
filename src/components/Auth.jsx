@@ -6,6 +6,7 @@ export default function Auth({ onAuthed }) {
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
   function switch_mode(newMode) {
@@ -35,8 +36,25 @@ export default function Auth({ onAuthed }) {
         </div>
         <form onSubmit={submit}>
           {mode === 'register' && <input className="field" placeholder="Your name" value={form.name} onChange={set('name')} />}
-          <input className="field" type="email" placeholder="Email" value={form.email} onChange={set('email')} />
-          <input className="field" type="password" placeholder="Password" value={form.password} onChange={set('password')} />
+          <input className="field" type="email" autoComplete="email" placeholder="Email" value={form.email} onChange={set('email')} />
+          <div className="auth__pw">
+            <input
+              className="field"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              placeholder="Password"
+              value={form.password}
+              onChange={set('password')}
+            />
+            <button
+              type="button"
+              className="auth__pwToggle"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              {showPassword ? 'Hide' : 'Show'}
+            </button>
+          </div>
           {error && <div className="auth__error">{error}</div>}
           <button className="auth__btn" type="submit" disabled={busy}>
             {busy ? 'Please wait...' : mode === 'login' ? 'Log in' : 'Create account'}
